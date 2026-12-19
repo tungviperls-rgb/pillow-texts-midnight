@@ -1,36 +1,39 @@
 #!/usr/bin/env python3
-"""Write the one-line entry for the make.fun pillow-text bounty.
+"""Your Pillow Texts You at Midnight — make.fun entry v2.
 
-The entry is a single text message a pillow sends the person
-sleeping on it at midnight, kept under the 140-character gate
-and ending with a period.
+Writes the one-line entry to entry.txt inside $MAKEFUN_OUTPUT_DIR
+(falling back to /output) and prints it to stdout.
 """
 
 import os
-import stat
 from pathlib import Path
 
 ENTRY = (
-    "You cried into me about Marcus till 11. "
-    "It's midnight and you're texting him 'u up?' on top of me."
+    "It's midnight. At 11:40 you mumbled, 'Don't tell Priya about the boat.' "
+    "I know no Priya. No boat. Yet."
 )
 
 
+def validate(entry: str) -> None:
+    """Gate checks: exactly one line, <=140 chars, <=140 UTF-8 bytes,
+    and the line must end with a period."""
+    assert "\n" not in entry and "\r" not in entry, "entry must be one line"
+    assert entry == entry.strip(), "entry must not have surrounding whitespace"
+    assert len(entry) <= 140, f"entry is {len(entry)} characters, gate is 140"
+    byte_count = len(entry.encode("utf-8"))
+    assert byte_count <= 140, f"entry is {byte_count} UTF-8 bytes, gate is 140"
+    assert entry.endswith("."), "entry must end with a period"
+    # Safety margin: stay at least 5 under the gate on both counts, so a
+    # byte/character miscount can never push the entry over.
+    assert len(entry) <= 135, "entry must keep a 5-character safety margin"
+    assert byte_count <= 135, "entry must keep a 5-byte safety margin"
+
+
 def main() -> None:
-    assert ENTRY.strip(), "entry must not be empty"
-    assert ENTRY == ENTRY.strip(), "entry must not have outer whitespace"
-    assert "\n" not in ENTRY and "\r" not in ENTRY, "entry must be one line"
-    assert len(ENTRY) <= 140, "entry exceeds 140 characters"
-    assert len(ENTRY.encode("utf-8")) <= 140, "entry exceeds 140 bytes"
-    assert ENTRY.endswith("."), "entry must end with a period"
-
-    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR") or "/output")
+    validate(ENTRY)
+    output_dir = Path(os.environ.get("MAKEFUN_OUTPUT_DIR", "/output"))
     output_dir.mkdir(parents=True, exist_ok=True)
-
-    entry_path = output_dir / "entry.txt"
-    entry_path.write_text(ENTRY + "\n", encoding="utf-8")
-    entry_path.chmod(stat.S_IRUSR | stat.S_IWUSR | stat.S_IRGRP | stat.S_IROTH)
-
+    (output_dir / "entry.txt").write_text(ENTRY + "\n", encoding="utf-8")
     print(ENTRY)
 
 
